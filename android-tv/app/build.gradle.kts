@@ -16,8 +16,8 @@ android {
         applicationId = "com.tatotv.tv"
         minSdk = 23                 // Android TV 6.0+ (Xiaomi, Chromecast, Fire TV)
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.3.0"
+        versionCode = 5
+        versionName = "1.4.0"
         buildConfigField("String", "HOME", "\"https://tatotv.vercel.app/\"")
         manifestPlaceholders["cleartext"] = "false"
     }

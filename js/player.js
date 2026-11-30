@@ -88,6 +88,7 @@
   }
   function precheck(s, idx, ot) {
     if (s.kind !== "embed") return;
+    if (NOREF.test(hostOf(s.url))) { setState(idx, "ok", "Reproductor"); return; }   // futbolenvivo: solo su reproductor (ver showFrame)
     if (!state[idx]) setState(idx, "chk");
     resolveUrl(s.url).then(function (r) {
       if (ot !== openToken || el.root.hidden) return;
@@ -206,6 +207,10 @@
     paint();
     el.hint.textContent = ""; now(null);
     msg("Conectando con " + s.name + "…");
+    // futbolenvivo: sus pedazos de video vienen disfrazados y solo su propio reproductor los decodifica (segment-decoder.js):
+    // aunque se obtenga el .m3u8 no se puede ver con hls.js. Se usa su página externa sin Referer.
+    // y su reproductor se niega a funcionar con «sandbox» («Stream blocked… remove the sandbox attribute»): se abre sin él (última opción)
+    if (s.kind === "embed" && NOREF.test(hostOf(s.url))) { setState(idx, "ok", "Reproductor"); now(s, "reproductor de un tercero"); showFrame(s.url, "Reproductor de un tercero (última opción: puede abrir anuncios).", true); return; }
     if (s.kind === "page") { setState(idx, "ok", "Reproductor"); now(s, "reproductor de un tercero"); showFrame(s.url, s.open ? "Reproductor de un tercero (último recurso: puede abrir anuncios)." : "", !!s.open); return; }   // open: ese reproductor rechaza iframes con «sandbox»
     if (s.kind === "hls") { // canal de lista IPTV: URL principal y respaldos; directo si el origen lo permite (sin Referer) y, si no, por el proxy
       var tries = [], all = [{ u: s.url, r: s.ref || "" }].concat(s.alt || []), k;

@@ -21,6 +21,7 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -102,6 +103,32 @@ class MainActivity : Activity() {
             override fun onPageFinished(v: WebView, url: String) {
                 if (url.startsWith("http")) { offline = false; v.evaluateJavascript(HOOKS, null) }
                 v.requestFocus()
+            }
+            /** futbolenvivo: su reproductor interno solo responde con el Referer de su página externa. La app lo pide así
+             *  (desde la IP de la casa, que sí recibe el video); con cualquier versión publicada en Vercel. */
+            override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? {
+                val u = r.url; val host = u.host ?: return null
+                if (!r.method.equals("GET", true) || !host.endsWith("futbolenvivo.cfd")) return null
+                val path = u.path ?: ""
+                val ref = when {
+                    host.startsWith("vivo.") && path.startsWith("/vivo/stream/") -> "https://frted.futbolenvivo.cfd/eventos/" + (u.lastPathSegment ?: "")
+                    host.startsWith("frted.") && path.startsWith("/eventos/") -> ""   // la externa: sin Referer (con el de TatoTV da 400)
+                    else -> return null
+                }
+                return try {
+                    val c = java.net.URL(u.toString()).openConnection() as java.net.HttpURLConnection
+                    c.connectTimeout = 10000; c.readTimeout = 15000; c.instanceFollowRedirects = true
+                    c.setRequestProperty("User-Agent", web.settings.userAgentString)
+                    c.setRequestProperty("Accept", "text/html,application/xhtml+xml,*/*")
+                    if (ref.isNotEmpty()) c.setRequestProperty("Referer", ref)
+                    val code = c.responseCode
+                    val raw = ((if (code >= 400) c.errorStream else c.inputStream) ?: java.io.ByteArrayInputStream(ByteArray(0))).use { it.readBytes() }
+                    val type = (c.contentType ?: "text/html").substringBefore(";").trim()
+                    // sin los anuncios del sitio («Confirm you're not a robot» con QR, ventanas emergentes, contadores): solo quedan el
+                    // reproductor (clappr de jsdelivr) y los archivos propios del sitio
+                    val html = if (type.contains("html")) cleanAds(String(raw, Charsets.UTF_8)).toByteArray(Charsets.UTF_8) else raw
+                    WebResourceResponse(type, "utf-8", code, if (code == 200) "OK" else "Error", mapOf("Access-Control-Allow-Origin" to "*"), java.io.ByteArrayInputStream(html))
+                } catch (_: Exception) { null }
             }
             override fun onReceivedError(v: WebView, r: WebResourceRequest, e: WebResourceError) {
                 if (r.isForMainFrame) showOffline()
@@ -198,6 +225,15 @@ class MainActivity : Activity() {
           }, true);
         })();
     """.trimIndent()
+
+    /** Quita de una página de futbolenvivo los scripts de anuncios: externos que no son del reproductor y los cargadores ocultos. */
+    private fun cleanAds(h: String): String {
+        val ok = Regex("""(cdn\.jsdelivr\.net|staticcdn-[\w-]+\.pages\.dev|futbolenvivo\.cfd)""")
+        var out = Regex("""<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>\s*</script>""", RegexOption.IGNORE_CASE).replace(h) { m -> if (ok.containsMatchIn(m.groupValues[1])) m.value else "" }
+        out = Regex("""<script\b[^>]*data-cfasync\s*=\s*["']false["'][^>]*>[\s\S]*?</script>""", RegexOption.IGNORE_CASE).replace(out) { m -> if (m.value.contains("src=") && ok.containsMatchIn(m.value)) m.value else "" }
+        out = Regex("""<script\b[^>]*>[^<]*(_Hasync|histats)[\s\S]*?</script>""", RegexOption.IGNORE_CASE).replace(out, "")
+        return out
+    }
 
     /** En la página: avisa a la app cuándo hay video sonando (pantalla encendida solo entonces). */
     private val HOOKS = """
