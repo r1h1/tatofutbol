@@ -10,7 +10,14 @@
   try { history.scrollRestoration = "manual"; } catch (e) { /* nada */ }
   var force = /[?&]tv=(0|1)/.exec(location.search), isTV = /SmartTV|SMART-TV|Tizen|Web0S|WebOS|AFT[A-Z]|Android TV|BRAVIA|HbbTV|CrKey|NetCast|VIDAA|Roku|GoogleTV/i.test(ua);
   if (force) isTV = force[1] === "1";
-  if (isTV) cls.push("tv");
+  // App de Android TV (TatoTVApp): diseño de pantalla grande como en una laptop al 100 % (1360 px de ancho lógico en vez de los
+  // 960 que da el WebView de una TV 1080p, que caían en el diseño de tableta) y navegación con el mando (html.tvnav, sin la letra
+  // gigante de html.tv). El WebView escala esos 1360 px a toda la pantalla (useWideViewPort).
+  var app = /TatoTVApp/.test(ua) && !force;
+  if (app) {
+    cls.push("tvnav", "tvapp");
+    try { var vp = document.querySelector('meta[name="viewport"]'); if (vp) vp.setAttribute("content", "width=1360"); } catch (e0) { /* nada */ }
+  } else if (isTV) cls.push("tv");
   try {
     var probe = document.createElement("div");
     probe.style.cssText = "display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden";
@@ -32,9 +39,14 @@
     sp = sp || saved || "football";
     if (/^(football|basketball|nhl|f1|tennis|nfl|mlb|mma|golf|rugby|motor|other)$/.test(sp)) {
       root.setAttribute("data-sport", sp);
-      var lk = document.createElement("link"); lk.rel = "preload"; lk.as = "image"; lk.href = "img/bg-" + sp + ".jpg";
+      var wp = false; try { wp = document.createElement("canvas").toDataURL("image/webp").indexOf("data:image/webp") === 0; } catch (e8) { /* nada */ }
+      var lk = document.createElement("link"); lk.rel = "preload"; lk.as = "image"; lk.href = "img/bg-" + sp + (wp ? ".webp" : ".jpg");
       document.head.appendChild(lk);
     }
   } catch (e5) { /* nada */ }
+  // WebP (fondos −45 %): solo si el navegador sabe hacerlo (TV y Chromium sí; Safari viejo sigue con JPG/PNG)
+  var webp = false; try { webp = document.createElement("canvas").toDataURL("image/webp").indexOf("data:image/webp") === 0; } catch (e6) { /* nada */ }
+  if (webp) cls.push("webp");
+  try { var pl = document.createElement("link"); pl.rel = "preload"; pl.as = "image"; pl.href = webp ? "img/logo-192.webp" : "img/logo-192.png"; document.head.appendChild(pl); } catch (e7) { /* nada */ }
   if (cls.length) root.className += (root.className ? " " : "") + cls.join(" ");
 })();

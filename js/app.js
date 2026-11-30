@@ -77,7 +77,7 @@
     var has = st !== "pre" && m.a.s !== "";
     var sub = '<span class="lg">' + U.esc(m.league) + "</span>" + (has ? '<b class="ms">' + U.esc(m.a.s) + " – " + U.esc(m.b.s) + "</b>" : "") + (m.servers && m.servers.length ? '<span class="sig">' + m.servers.length + " señal" + (m.servers.length > 1 ? "es" : "") + "</span>" : "");
     var score = has ? '<div class="score">' + U.esc(m.a.s) + " – " + U.esc(m.b.s) + (live && m.detail ? "<small>" + U.esc(m.detail) + "</small>" : "") + "</div>" : "";
-    return '<button type="button" class="row ' + (live ? "live" : st === "post" ? "done" : "") + '" data-i="' + i + '"><div class="when">' + when + "</div>" + thumb(m) + '<div class="info"><h3>' + title + "</h3><p" + (has ? ' class="sc"' : "") + ">" + sub + "</p></div>" + score + "</button>";
+    return '<button type="button" class="row ' + (live ? "live" : st === "post" ? "done" : "") + '" data-i="' + i + '" data-id="' + U.esc(m.id || "") + '"><div class="when">' + when + "</div>" + thumb(m) + '<div class="info"><h3>' + title + "</h3><p" + (has ? ' class="sc"' : "") + ">" + sub + "</p></div>" + score + "</button>";
   }
 
   /* ── lista de partidos del día ── */
@@ -134,8 +134,15 @@
   function feedStart(items) {
     var list = U.$("list");
     feed.items = items; feed.pos = 0;
+    // al refrescar en vivo (cada 20 s) se repinta la lista: con el mando de la TV el foco quedaba perdido y «OK» no abría nada
+    var ae = document.activeElement, fid = ae && list.contains(ae) && ae.getAttribute ? ae.getAttribute("data-id") : "", sy = w.pageYOffset;
     list.innerHTML = ""; list.setAttribute("aria-busy", "false");
     feedMore(PAGE);
+    if (fid) {
+      var again = list.querySelector('[data-id="' + fid.replace(/["\\]/g, "") + '"]');
+      while (!again && feed.pos < feed.items.length) { feedMore(PAGE); again = list.querySelector('[data-id="' + fid.replace(/["\\]/g, "") + '"]'); }
+      if (again) { again.focus(); if (w.pageYOffset !== sy) w.scrollTo(0, sy); }
+    }
   }
   function feedMore(rows) {
     var list = U.$("list"), html = "", n = 0, it, old = U.$("sentinel");
@@ -322,9 +329,10 @@
     Array.prototype.forEach.call(menu.children, function (li) {
       li.tabIndex = 0;
       li.onkeydown = function (e) {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSport(li.getAttribute("data-sport")); }
-        else if (e.key === "ArrowDown" && li.nextElementSibling) li.nextElementSibling.focus();
-        else if (e.key === "ArrowUp" && li.previousElementSibling) li.previousElementSibling.focus();
+        if (e.key === "Enter" || e.key === " " || e.keyCode === 13) { e.preventDefault(); e.stopPropagation(); setSport(li.getAttribute("data-sport")); }
+        // se marca como atendida: si no, la navegación del mando (js/tv.js) movía OTRA vez y en TV saltaba de 2 en 2
+        else if (e.key === "ArrowDown" || e.keyCode === 40) { e.preventDefault(); e.stopPropagation(); if (li.nextElementSibling) { li.nextElementSibling.focus(); li.nextElementSibling.scrollIntoView && li.nextElementSibling.scrollIntoView({ block: "nearest" }); } }
+        else if (e.key === "ArrowUp" || e.keyCode === 38) { e.preventDefault(); e.stopPropagation(); if (li.previousElementSibling) { li.previousElementSibling.focus(); li.previousElementSibling.scrollIntoView && li.previousElementSibling.scrollIntoView({ block: "nearest" }); } }
         else if (e.key === "Escape") { closeMenu(); btn.focus(); }
       };
     });

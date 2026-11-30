@@ -11,3 +11,10 @@ Thumbs.db
 # entorno Python de la versión anterior (ya no se usa)
 venv/
 __pycache__/
+
+# App de Android TV: compilados y ruta/clave de la firma (local)
+android-tv/build/
+android-tv/app/build/
+android-tv/.gradle/
+android-tv/keystore.properties
+android-tv/local.properties

@@ -1,0 +1,3 @@
+-keepclassmembers class com.tatotv.tv.MainActivity$Bridge { @android.webkit.JavascriptInterface <methods>; }
+-keepattributes *Annotation*
+-dontnote **

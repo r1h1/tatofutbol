@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TatoTV · Sin internet</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0c0e;color:#fff;font-family:system-ui,Roboto,sans-serif}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 8%}
+  h1{font-size:2.4rem;margin:0 0 .6rem} p{font-size:1.3rem;color:#b8bcc4;margin:0 0 2rem;max-width:40rem;line-height:1.5}
+  button{font:inherit;font-size:1.4rem;font-weight:700;padding:.9rem 2.6rem;border-radius:2rem;border:0;background:#ff7a00;color:#111;cursor:pointer}
+  button:focus{outline:.25rem solid #fff;outline-offset:.25rem}
+</style></head>
+<body>
+  <h1>Sin conexión</h1>
+  <p>No se pudo abrir TatoTV. Revisa el Wi‑Fi de la TV. Se vuelve a intentar sola cuando regrese la conexión.</p>
+  <button id="r" autofocus>Reintentar</button>
+  <script>
+    var b = document.getElementById('r');
+    b.onclick = function () { try { TatoApp.retry(); } catch (e) { location.href = 'https://tatotv.vercel.app/'; } };
+    setTimeout(function () { b.focus(); }, 100);
+  </script>
+</body></html>

@@ -9,7 +9,8 @@
 var VERSION = "__BUILD__";
 var SHELL = "ttv-shell-" + VERSION, API = "ttv-api-v1", IMG = "ttv-img-v1";
 var CORE = ["data/channels.json", "offline.html", "legal.html", "404.html", "manifest.webmanifest", "favicon.ico", "icons/icon-48.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-192.png", "icons/maskable-512.png",
-  "icons/apple-touch-icon.png", "icons/favicon-32.png", "icons/favicon-16.png", "img/logo-96.png", "img/logo-192.png", "img/logo-512.png", "img/og.png", "js/vendor/hls.min.js", "img/bg-football.jpg", "img/bg-basketball.jpg", "img/bg-nhl.jpg"];
+  "icons/apple-touch-icon.png", "icons/favicon-32.png", "icons/favicon-16.png", "img/logo-96.png", "img/logo-192.png", "img/logo-96.webp", "img/logo-192.webp", "img/logo-384.webp", "js/vendor/hls.min.js",
+  "img/bg-football.webp", "img/bg-basketball.webp", "img/bg-nhl.webp"];   // sin og.png (solo para redes, 158 KB) ni logo-512; fondos en WebP (los JPG de navegadores viejos se guardan al pedirlos)
 var MAX_IMG = 1500;
 var SPORTS = ["football", "basketball", "nhl", "f1", "tennis", "nfl", "mlb", "mma", "golf", "rugby", "motor", "other"];
 

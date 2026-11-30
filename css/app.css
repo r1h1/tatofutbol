@@ -485,3 +485,33 @@ body:before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);bac
 }
 /* Rendimiento (navegadores modernos; los viejos lo ignoran): las tarjetas fuera de pantalla no se dibujan hasta acercarse */
 .row{content-visibility:auto;contain-intrinsic-size:auto 6.5rem}
+/* TV: el video ocupa casi toda la pantalla (antes ~1/3 del alto con la letra grande de TV) */
+html.tv .modal{padding:.4rem}
+html.tv .p-box{width:100%;max-height:100%}
+html.tv .p-head{padding:.45rem .9rem}
+html.tv .p-stage{width:min(100%,calc((100vh - 8.5rem) * 1.7778))}
+/* App de Android TV (html.tvnav): diseño de escritorio a 1600 px + foco visible para el mando */
+html.tvnav :focus,html.tvnav :focus-visible{outline:.2rem solid #fff;outline-offset:.15rem}
+html.tvnav .row:hover{background:rgba(44,46,49,.93)}
+html.tvnav .row:focus{background:var(--panel-2)}
+html.tvnav ::-webkit-scrollbar{width:0;height:0}
+/* Reproductor a TODO el ancho de la pantalla (TV, escritorio y móvil; pedido del dueño 29 nov 2026) */
+#player{padding:0;padding-top:var(--sat)}
+#player .p-box{width:100%;max-width:none;height:100%;max-height:100%;border-radius:0;border-left:0;border-right:0}
+@media (min-width:1000px) and (min-height:560px){
+  #player .p-stage{width:min(100%,calc((100vh - 10.5rem) * 1.7778))}
+  #player .p-side{max-height:calc(100vh - 4.5rem)}
+}
+/* Fondos en WebP (−45 %) donde el navegador lo soporta (html.webp lo pone js/boot.js) */
+html.webp[data-sport="football"] .bg{background-image:url(../img/bg-football.webp)}
+html.webp[data-sport="basketball"] .bg{background-image:url(../img/bg-basketball.webp)}
+html.webp[data-sport="nhl"] .bg{background-image:url(../img/bg-nhl.webp)}
+html.webp[data-sport="f1"] .bg{background-image:url(../img/bg-f1.webp)}
+html.webp[data-sport="tennis"] .bg{background-image:url(../img/bg-tennis.webp)}
+html.webp[data-sport="nfl"] .bg{background-image:url(../img/bg-nfl.webp)}
+html.webp[data-sport="mlb"] .bg{background-image:url(../img/bg-mlb.webp)}
+html.webp[data-sport="mma"] .bg{background-image:url(../img/bg-mma.webp)}
+html.webp[data-sport="golf"] .bg{background-image:url(../img/bg-golf.webp)}
+html.webp[data-sport="rugby"] .bg{background-image:url(../img/bg-rugby.webp)}
+html.webp[data-sport="motor"] .bg{background-image:url(../img/bg-motor.webp)}
+html.webp[data-sport="other"] .bg{background-image:url(../img/bg-other.webp)}

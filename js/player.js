@@ -26,9 +26,15 @@
 
   /* iframe con «sandbox»: sin ventanas emergentes ni redirecciones de la página superior (los anuncios intrusivos de los embeds quedan bloqueados).
      Algunos reproductores se niegan a funcionar con sandbox → botón «sin bloqueo» que lo recarga sin restricciones. */
+  /* Hosts que rechazan el iframe si llega con «Referer: tatotv» (futbolenvivo responde 400/403): se carga su página EXTERNA sin
+     Referer y ella llama a su reproductor interno con el Referer correcto. Desde la IP de casa funciona; desde Vercel no (bloquea
+     las IP de centros de datos), por eso el resolvedor no saca el .m3u8 en producción. */
+  var NOREF = /(^|\.)futbolenvivo\./i;
+  function hostOf(u) { try { return new URL(u, location.href).hostname; } catch (e) { return ""; } }
   function showFrame(url, why, open) {
     stop();
     if (open) el.frame.removeAttribute("sandbox"); else el.frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock");
+    if (NOREF.test(hostOf(url))) el.frame.setAttribute("referrerpolicy", "no-referrer"); else el.frame.removeAttribute("referrerpolicy");
     el.frame.hidden = false; el.frame.src = url; el.msg.hidden = true;
     el.hint.innerHTML = (why ? U.esc(why) + " " : "") + (open ? "" : '¿No carga? <button type="button" class="btn-w sm" id="p-unsandbox">Probar sin bloqueo de ventanas</button> · ') + '<a href="' + U.esc(url) + '" target="_blank" rel="noopener noreferrer">abrir en pestaña nueva</a> · o prueba otro servidor.';
     var b = $("p-unsandbox"); if (b) b.onclick = function () { showFrame(url, why, true); };
@@ -115,7 +121,8 @@
         // capLevelToPlayerSize: no baja más resolución de la que cabe en el reproductor (menos datos y menos carga en el proxy)
         // Datos móviles: las recargas de la lista del directo (por el proxy) pueden tardar >10 s. Antes 2 seguidas = error fatal
         // y se saltaba a otra señal aunque la imagen ya corría bien («funciona y a los ~10 s lo marca como que no sirve»).
-        hls = new w.Hls({ lowLatencyMode: false, capLevelToPlayerSize: true, maxBufferLength: 20, backBufferLength: 20, manifestLoadingMaxRetry: 1, manifestLoadingTimeOut: 10000,
+        var small = U.lite || /(^|\s)tvapp(\s|$)/.test(document.documentElement.className) || (w.navigator.deviceMemory && w.navigator.deviceMemory <= 2);   // TV y equipos de poca RAM: búfer más chico (≈ 30 MB en vez de 60)
+        hls = new w.Hls({ lowLatencyMode: false, capLevelToPlayerSize: true, maxBufferLength: 20, backBufferLength: small ? 8 : 20, maxBufferSize: (small ? 30 : 60) * 1000 * 1000, maxMaxBufferLength: small ? 30 : 60, manifestLoadingMaxRetry: 1, manifestLoadingTimeOut: 10000,
           levelLoadingMaxRetry: 5, levelLoadingTimeOut: 20000, levelLoadingRetryDelay: 1000, fragLoadingMaxRetry: 6, fragLoadingTimeOut: 30000, fragLoadingRetryDelay: 1000 });
         hls.on(w.Hls.Events.MANIFEST_PARSED, ok);
         hls.on(w.Hls.Events.FRAG_BUFFERED, function () { netFails = 0; });
@@ -182,7 +189,7 @@
         if (r.blocked) { setState(idx, "off", "Protegido"); return nextServer(idx, m, "Este servidor solo funciona en su sitio original."); }
         if (auto) { var alt = directAlt(idx); if (alt >= 0) { setState(idx, "ok", "Reproductor"); return go(alt); } }   // selección automática: se prefiere una señal de vídeo directo (sin iframe ni anuncios) ya verificada
         setState(idx, "ok", "Reproductor"); now(s, "reproductor propio de la señal");
-        return showFrame(r.frame || s.url, "Este servidor usa su propio reproductor (sin los anuncios del portal).");
+        return showFrame(NOREF.test(hostOf(s.url)) ? s.url : r.frame || s.url, "Este servidor usa su propio reproductor (sin los anuncios del portal).");   // futbolenvivo: su página externa (la interna da 403 fuera de ella)
       }
       var viaProxy = proxy(r.stream, r.referer), tries = r.direct ? [r.stream, viaProxy] : [viaProxy];
       playHls(tries, function () {

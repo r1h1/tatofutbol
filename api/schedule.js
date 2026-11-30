@@ -24,6 +24,32 @@ function near(t1, t2) { return !t1 || !t2 || Math.abs(Date.parse(t1) - Date.pars
 /** Minutos de diferencia entre dos horas del día (circular). */
 function clockGap(a, b) { const d = Math.abs(((Date.parse(a) - Date.parse(b)) / 60000) % 1440); return Math.min(d, 1440 - d); }
 
+/** Diferencia con signo entre dos horas del día, en minutos (−720..720]. */
+function clockDiff(a, b) { let d = Math.round(((Date.parse(a) - Date.parse(b)) / 60000) % 1440); if (d > 720) d -= 1440; if (d <= -720) d += 1440; return d; }
+
+/** Calibra cada fuente contra ESPN: si sus partidos conocidos salen corridos un número entero de horas (zona horaria cambiada,
+    como adstrim en nov 2026: +5 h), se corrigen TODOS los de esa fuente. Sin esto el partido no se unía con ESPN y seguía
+    «en vivo» horas después de terminar. Exige ≥ 2 coincidencias y que la hora corrida gane a la hora exacta. */
+function calibrate(scraped, espn) {
+  if (!espn.length) return;
+  const E = espn.filter((e) => e.a && e.b && e.a.n && e.b.n).map((e) => ({ start: e.start, a: canon(e.a.n), b: canon(e.b.n) }));
+  const bySrc = {};
+  scraped.forEach((s) => { if (s.start && s.home && s.away) (bySrc[s.source || "?"] = bySrc[s.source || "?"] || []).push(s); });
+  Object.keys(bySrc).forEach((src) => {
+    const votes = {};
+    bySrc[src].slice(0, 80).forEach((s) => {
+      const h = canon(s.home), a = canon(s.away); let best = null, bs = 0.8;
+      E.forEach((e) => { const sc = Math.max(Math.min(nameScore(h, e.a), nameScore(a, e.b)), Math.min(nameScore(h, e.b), nameScore(a, e.a))); if (sc > bs) { bs = sc; best = e; } });
+      if (!best) return;
+      const d = clockDiff(s.start, best.start), hr = Math.round(d / 60);
+      if (Math.abs(d - hr * 60) <= 10) votes[hr] = (votes[hr] || 0) + 1;
+    });
+    let pick = 0, n = votes[0] || 0;
+    Object.keys(votes).forEach((k) => { if (+k !== 0 && votes[k] >= 2 && votes[k] > n) { n = votes[k]; pick = +k; } });
+    if (pick) bySrc[src].forEach((s) => { s.start = new Date(Date.parse(s.start) - pick * 3600e3).toISOString(); if (s.hint) s.hint = new Date(Date.parse(s.hint) - pick * 3600e3).toISOString(); s.shifted = pick; });
+  });
+}
+
 /** Las fuentes que solo dan HH:MM (pirlotv) no dicen el día (y cerca de medianoche listan el de ayer): se ancla con ESPN u otra fuente que sí lo dé; si no, el día más cercano a «ahora». */
 function resolveDayless(scraped, espn, now) {
   const anchors = espn.map((e) => ({ h: e.a.n, a: e.b.n, start: e.start })).concat(scraped.filter((s) => !s.dayless && s.start).map((s) => ({ h: s.home, a: s.away, start: s.start })));
@@ -36,9 +62,9 @@ function resolveDayless(scraped, espn, now) {
     let best = null, bs = 0.6;
     anchors.forEach((a) => { if (clockGap(a.start, s.start) <= 30) { const sc = pair(a.h, a.a, s.home, s.away); if (sc > bs) { bs = sc; best = a; } } });
     if (best) { s.start = best.start; return; }
-    const base = Date.parse(s.start);
+    const base = Date.parse(s.start), ref = s.hint ? Date.parse(s.hint) : now.getTime() + 8 * 3600e3;   // con fecha aproximada de la fuente (adstrim), se usa esa
     let pick = base, d = Infinity;
-    [-1, 0, 1].forEach((k) => { const t = base + k * 86400000, gap = Math.abs(t - (now.getTime() + 8 * 3600e3)); if (gap < d) { d = gap; pick = t; } });
+    [-1, 0, 1].forEach((k) => { const t = base + k * 86400000, gap = Math.abs(t - ref); if (gap < d) { d = gap; pick = t; } });
     s.start = new Date(pick).toISOString();
   });
 }
@@ -86,6 +112,7 @@ export default async function handler(request) {
   // el tenis llega mezclado de varios días: solo se conserva la ventana pedida (carreras, carteleras y torneos son pocos y se envían completos)
   const espn = [].concat(...espnDays).filter((e) => !seenIds.has(e.id) && seenIds.add(e.id) && (kind !== "tennis" || (Date.parse(e.start) >= t0 && Date.parse(e.start) < t1)));
 
+  calibrate(scraped, espn);
   resolveDayless(scraped, espn, now);
   const clusters = cluster(scraped), used = new Set();
   const matches = espn.map((e) => {
