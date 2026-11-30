@@ -3,7 +3,7 @@
    Pasos: 1) las fuentes se agrupan en «clusters» por partido (mismo id de ESPN o equipos parecidos y hora cercana) y sus servidores se fusionan;
    2) cada evento de ESPN toma su cluster; 3) los clusters sin evento de ESPN aparecen igualmente (ligas menores).
    Todo ocurre UNA vez por ventana de caché en el CDN: miles de visitantes = 1 ejecución. */
-import { json, fail, canon, nameScore, hash, ymd } from "../lib/core.js";
+import { json, fail, canon, nameScore, hash, ymd, guard } from "../lib/core.js";
 import { espnDay } from "../lib/espn.js";
 import { SPORTS, isSport } from "../lib/sports.js";
 import { scrapeAgenda, pruneDeadTvf } from "../lib/sources.js";
@@ -93,6 +93,7 @@ function cluster(scraped) {
 }
 
 export default async function handler(request) {
+  const blocked = guard(request, "schedule"); if (blocked) return blocked;   // bots y ráfagas (lib/core.js)
   const url = new URL(request.url);
   const sport = (url.searchParams.get("sport") || "football").toLowerCase();
   if (!isSport(sport)) return fail(400, "deporte no soportado");
@@ -101,6 +102,11 @@ export default async function handler(request) {
   const today = ymd(now, TZ_SOURCES);
   let date = (url.searchParams.get("date") || today).replace(/\D/g, "");
   if (!/^\d{8}$/.test(date)) date = today;
+  { // solo de 7 días atrás a 14 adelante (la app muestra hoy + 6): fechas inventadas no saltan la caché del CDN ni gastan ejecuciones
+    const t = (x) => Date.UTC(+x.slice(0, 4), +x.slice(4, 6) - 1, +x.slice(6, 8));
+    const diff = (t(date) - t(today)) / 864e5;
+    if (!(diff >= -7 && diff <= 14)) return fail(400, "fecha fuera de rango");
+  }
 
   // Ventana de 3 días (D-1, D, D+1): cubre las diferencias horarias; el cliente filtra por su día local.
   const day = (n) => ymd(new Date(Date.UTC(+date.slice(0, 4), +date.slice(4, 6) - 1, +date.slice(6, 8) + n)), 0);

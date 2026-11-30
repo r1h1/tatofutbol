@@ -1,7 +1,7 @@
 /* GET /api/news?sport=football|basketball|nhl
    Solo titulares RECIENTES: fecha válida, del año en curso y de los últimos 7 días (si hay pocos, hasta 14). Sin fecha → se descarta.
    Feeds abandonados (AS publica contenido de 2022) y notas de otros deportes quedan fuera. CDN: 15 min + 1 h de «stale-while-revalidate». */
-import { json, fetchText, stripTags, norm } from "../lib/core.js";
+import { json, fetchText, stripTags, norm, guard } from "../lib/core.js";
 
 export const config = { runtime: "edge" };
 
@@ -64,6 +64,7 @@ function parse(xml, source, filter) {
 }
 
 export default async function handler(request) {
+  const blocked = guard(request, "news"); if (blocked) return blocked;   // bots y ráfagas (lib/core.js)
   const sport = new URL(request.url).searchParams.get("sport") || "football";
   const feeds = FEEDS[sport] || FEEDS.football;
   const now = Date.now(), year = new Date(now).getUTCFullYear();

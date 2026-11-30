@@ -82,3 +82,23 @@ test("hub: transmisoras de ESPN → canales con emisión (solo los que existen e
   assert.deepEqual(hubServers([]), []);
   assert.deepEqual(hubServers(["Fox"]), []);   // la cadena «Fox» (EE. UU.) no es Fox Sports
 });
+
+test("guard: bots → 403, ráfagas → 429, navegadores y desarrollo pasan (protección de la web)", async () => {
+  const { guard } = await import("../lib/core.js");
+  const chrome = "Mozilla/5.0 (Linux; Android 11) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36";
+  const rq = (url, ua, ip) => ({ url, headers: new Headers({ "user-agent": ua, "x-real-ip": ip }) });
+  assert.equal(guard(rq("https://tatotv.vercel.app/api/schedule", "curl/8.4", "1.1.1.1"), "schedule").status, 403);
+  assert.equal(guard(rq("https://tatotv.vercel.app/api/schedule", "Mozilla/5.0 (compatible; GPTBot/1.2)", "1.1.1.2"), "schedule").status, 403);
+  assert.equal(guard(rq("https://tatotv.vercel.app/api/hls", "AppleCoreMedia/1.0.0 (iPhone; iOS 17)", "1.1.1.3"), "hls"), null);   // reproductor de iOS
+  assert.equal(guard(rq("http://localhost:3300/api/schedule", "curl/8.4", "1.1.1.4"), "schedule"), null);                           // desarrollo
+  for (let i = 0; i < 200; i++) assert.equal(guard(rq("https://tatotv.vercel.app/api/schedule", chrome, "9.9.9.9"), "schedule"), null);
+  const r = guard(rq("https://tatotv.vercel.app/api/schedule", chrome, "9.9.9.9"), "schedule");
+  assert.equal(r.status, 429); assert.ok(+r.headers.get("retry-after") > 0);
+  assert.equal(guard(rq("https://tatotv.vercel.app/api/schedule", chrome, "8.8.8.8"), "schedule"), null);                          // otra IP: no afectada
+});
+
+test("futbolvivo: la liga del enlace de StreamEast corrige el deporte (FIBA etiquetado «soccer» → básquetbol)", () => {
+  assert.equal(classify("fiba world cup qualification europe", ""), "basketball");
+  assert.equal(classify("serie a", ""), "football");
+  assert.equal(classify("nhl", ""), "nhl");
+});

@@ -1,7 +1,7 @@
 /* GET /api/hls?u=<url>&r=<referer>
    Proxy HLS: reescribe las listas .m3u8 para que sus partes pasen por aquí y reenvía segmentos/llaves con el Referer que exige el origen.
    Las listas se cachean 2 s y los segmentos 30 s en el CDN de Vercel: todos los espectadores de un canal comparten UNA descarga al origen. */
-import { fail, isSafeUrl, sameOrigin, UA } from "../lib/core.js";
+import { fail, isSafeUrl, sameOrigin, UA, guard } from "../lib/core.js";
 
 export const config = { runtime: "edge" };
 
@@ -21,6 +21,7 @@ function rewrite(text, base, referer) {
 }
 
 export default async function handler(request) {
+  const blocked = guard(request, "hls"); if (blocked) return blocked;   // bots y ráfagas (lib/core.js)
   if (!sameOrigin(request)) return fail(403, "origen no permitido");
   const q = new URL(request.url).searchParams;
   const target = q.get("u") || "", referer = q.get("r") || "";

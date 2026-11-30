@@ -381,7 +381,10 @@
     stop(); el.root.hidden = true; document.body.style.overflow = "";
     try { if (w.navigator.mediaSession) w.navigator.mediaSession.metadata = null; } catch (e) { /* nada */ } sessionState("none"); lockScreen(false);
     if (!fromPop) { try { if (history.state && history.state.ttv === "player") history.back(); } catch (e) { /* nada */ } }
-    if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) { /* nada */ }
+    // la lista se repinta sola mientras ves el video (en vivo): si la tarjeta que lo abrió ya no existe, se enfoca la nueva del mismo partido
+    var lf = lastFocus;
+    if (lf && !document.body.contains(lf)) { var lid = lf.getAttribute && lf.getAttribute("data-id"); lf = lid ? document.querySelector('[data-id="' + String(lid).replace(/["\\]/g, "") + '"]') : null; }
+    if (lf && lf.focus) try { lf.focus(); if (lf.scrollIntoView) lf.scrollIntoView({ block: "nearest" }); } catch (e) { /* nada */ }
   };
 
   P.init = function () {

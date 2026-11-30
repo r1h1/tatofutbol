@@ -18,3 +18,10 @@ android-tv/app/build/
 android-tv/.gradle/
 android-tv/keystore.properties
 android-tv/local.properties
+
+# Apps nativas 2.0: copias generadas por tools/build-native.mjs (se vuelven a crear al compilar) y compilados de iOS
+android-tv/app/src/main/assets/site/
+ios/TatoTV/Web/
+ios/build/
+ios/TatoTV.xcodeproj/
+native/dist/

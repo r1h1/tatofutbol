@@ -13,13 +13,30 @@ android {
     namespace = "com.tatotv.tv"
     compileSdk = 36
     defaultConfig {
-        applicationId = "com.tatotv.tv"
-        minSdk = 23                 // Android TV 6.0+ (Xiaomi, Chromecast, Fire TV)
+        minSdk = 23                 // Android 6.0+ (TV Xiaomi, Chromecast, Fire TV y teléfonos)
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.4.0"
-        buildConfigField("String", "HOME", "\"https://tatotv.vercel.app/\"")
+        versionCode = 6
+        versionName = "2.0.0"
         manifestPlaceholders["cleartext"] = "false"
+    }
+    // 2.0: la app ya NO usa Vercel. Trae la página adentro y corre el «servidor» (api/*.js) dentro del WebView; las descargas y el
+    // video salen directo del equipo. Dos variantes del mismo código:
+    flavorDimensions += "device"
+    productFlavors {
+        // TV (actualiza la app que ya está instalada: mismo paquete y misma firma)
+        create("tv") {
+            dimension = "device"
+            applicationId = "com.tatotv.tv"
+            buildConfigField("boolean", "TV", "true")
+            manifestPlaceholders["orientation"] = "landscape"
+        }
+        // Teléfono / tableta: diseño de celular, gira la pantalla
+        create("mobile") {
+            dimension = "device"
+            applicationId = "com.tatotv.app"
+            buildConfigField("boolean", "TV", "false")
+            manifestPlaceholders["orientation"] = "unspecified"
+        }
     }
     androidResources { localeFilters += listOf("es") }
     signingConfigs {
@@ -39,11 +56,9 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("release")
         }
-        // SOLO pruebas: abre el servidor local de la Mac (tools/dev.mjs) para probar cambios en la TV antes de subirlos a Vercel
+        // SOLO pruebas: igual que la release pero con el inspector del WebView (chrome://inspect) y paquete .dev
         debug {
             applicationIdSuffix = ".dev"
-            buildConfigField("String", "HOME", "\"http://192.168.0.11:3300/\"")
-            manifestPlaceholders["cleartext"] = "true"
         }
     }
     buildFeatures { buildConfig = true }

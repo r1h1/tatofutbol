@@ -1,0 +1,52 @@
+# TatoTV para iPhone y iPad (xcodegen generate → TatoTV.xcodeproj)
+name: TatoTV
+options:
+  bundleIdPrefix: com.tato
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  TatoTV:
+    type: application
+    platform: iOS
+    sources:
+      - path: TatoTV/App
+      - path: TatoTV/Server
+      - path: TatoTV/Assets.xcassets
+      - path: TatoTV/Web
+        type: folder
+        buildPhase: resources
+    info:
+      path: TatoTV/Info.plist
+      properties:
+        CFBundleDisplayName: TatoTV
+        CFBundleShortVersionString: "2.0.0"
+        CFBundleVersion: "6"
+        LSRequiresIPhoneOS: true
+        UILaunchScreen:
+          UIColorName: LaunchBg
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UIViewControllerBasedStatusBarAppearance: true
+        UIRequiresFullScreen: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+          NSAllowsLocalNetworking: true
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tato.tatotv
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "2.0.0"
+        CURRENT_PROJECT_VERSION: "6"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: TU63Y327DA
+        ENABLE_BITCODE: NO
