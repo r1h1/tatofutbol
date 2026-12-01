@@ -48,8 +48,8 @@ await ctx.addInitScript(() => {
 page = await ctx.newPage();
 const errs = []; page.on("pageerror", (e) => errs.push(e.message)); page.on("console", (m) => { if (m.type() === "error") errs.push(m.text().slice(0, 160)); });
 const T0 = Date.now();
-await page.goto(`http://127.0.0.1:${srv.address().port}/`);
-await page.waitForFunction(() => document.querySelectorAll(".row, .card, [data-id]").length > 3, null, { timeout: 90000 }).catch(() => {});
+await page.goto(`http://127.0.0.1:${srv.address().port}/${process.env.SPORT ? '?sport=' + process.env.SPORT : ''}`);
+await page.waitForFunction(() => document.querySelectorAll("#list [data-id]").length > 0 || /No se encontró/.test(document.body.innerText), null, { timeout: 90000 }).catch(() => {});
 console.log("primera agenda visible en", Date.now() - T0, "ms");
 await page.waitForTimeout(3000);
 const info = await page.evaluate(() => ({ filas: document.querySelectorAll("[data-id]").length, vivo: [...document.querySelectorAll("[data-id]")].filter((e) => /en vivo|live/i.test(e.textContent)).length, texto: document.body.innerText.slice(0, 300).replace(/\n+/g, " | ") }));
@@ -66,5 +66,12 @@ if (process.env.FOCUSTEST) {   // mando: abrir un partido con OK, cerrar con Atr
   console.log("después de Atrás:", await desc(), "· tarjeta:", await page.evaluate(() => window.__card));
   console.log((await page.evaluate(() => window.__log)).join("\n"));
 }
-console.log("errores:", errs.slice(0, 5));
+if (process.env.PLAY) {   // abrir el primer partido con señal y ver si el video avanza (SPORT=basketball PLAY=1)
+  const pick = await page.evaluate(() => { const all = [...document.querySelectorAll("#list [data-id]")].filter((e) => /señal/i.test(e.textContent)); const n = (e) => +((/(\d+) señal/.exec(e.textContent) || [])[1] || 0);
+    const live = all.filter((e) => /en vivo|live/i.test(e.textContent) && !/final/i.test(e.textContent)).sort((a, b) => n(b) - n(a)); const c = live[0] || all[0]; if (!c) return null; c.click(); return c.textContent.replace(/\s+/g, " ").slice(0, 90); });
+  console.log("partido:", pick);
+  for (let i = 0; i < 8; i++) { await page.waitForTimeout(4000); const v = await page.evaluate(() => { const v = document.querySelector("video"); const st = document.querySelector("#player, .player"); return v ? { t: Math.round(v.currentTime * 10) / 10, rs: v.readyState, err: v.error && v.error.code, src: (v.currentSrc || "").slice(0, 80), msg: st ? st.innerText.replace(/\s+/g, " ").slice(0, 120) : "" } : null; }); console.log("  video", i, JSON.stringify(v)); }
+  await page.screenshot({ path: OUT + "/ttv-play.png" });
+}
+console.log("errores:", JSON.stringify(errs.slice(0, 5)));
 await b.close(); srv.close();

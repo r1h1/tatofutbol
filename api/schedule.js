@@ -166,6 +166,8 @@ export default async function handler(request) {
     const withStreams = matches.filter((m) => m.servers.length);
     list = withStreams.length ? withStreams : matches.slice(0, 120);
   }
+  // Basketball: ESPN da 100+ partidos universitarios por día; solo se muestran los que tienen señal (la NBA, completa)
+  if (sport === "basketball") list = list.filter((m) => m.servers.length || !/^NCAA/.test(m.league || ""));
   list.sort((x, y) => String(x.start || "").localeCompare(String(y.start || "")));
 
   return json({ sport, date, at: now.toISOString(), matches: list }, { sMaxAge: inWindow ? 15 : 1800, swr: inWindow ? 5 : 86400 });   // hoy: el CDN solo conserva 15 s (marcadores y estados casi en tiempo real); otros días: 30 min
