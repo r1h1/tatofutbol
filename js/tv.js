@@ -58,15 +58,21 @@
     for (var i = 0; i < ATTRS.length; i++) { var v = el.getAttribute && el.getAttribute(ATTRS[i]); if (v) return "[" + ATTRS[i] + '="' + String(v).replace(/["\\]/g, "") + '"]'; }
     return null;
   }
-  document.addEventListener("focusin", function (e) { if (isTV()) { var k = keyOf(e.target); if (k) last = { k: k, tag: e.target.tagName }; } }, true);
-  setInterval(function () {
+  /* Ahorro de batería (2 dic 2026): el vigilante de 400 ms solo corre en modo TV, desde el primer foco recordado y con la página visible
+     (antes despertaba 2,5 veces por segundo también en celulares y computadoras, donde no hace nada). */
+  var keepT = null;
+  function keepOn() { if (!keepT && last && !document.hidden) keepT = setInterval(keep, 400); }
+  function keepOff() { if (keepT) { clearInterval(keepT); keepT = null; } }
+  document.addEventListener("visibilitychange", function () { if (document.hidden) keepOff(); else keepOn(); });
+  document.addEventListener("focusin", function (e) { if (isTV()) { var k = keyOf(e.target); if (k) { last = { k: k, tag: e.target.tagName }; keepOn(); } } }, true);
+  function keep() {
     if (!isTV() || !last || document.hidden) return;
     var a = document.activeElement;
     if (a && a !== document.body && a !== root && root.contains(a)) return;
     var el = null, all, i; try { all = scope().querySelectorAll(last.tag + last.k); for (i = 0; i < all.length; i++) if (visible(all[i])) { el = all[i]; break; } } catch (e) { el = null; }   // «data-d» existe en la barra y en los chips: el visible
     if (!el) return;
     var y = w.pageYOffset; el.focus(); if (w.pageYOffset !== y) w.scrollTo(0, y);
-  }, 400);
+  }
 
   w.TTV = { back: back, isTV: isTV };   // la app de Android TV llama TTV.back() con el botón Atrás del mando (Android no lo pasa a la página)
   document.addEventListener("keydown", function (e) {

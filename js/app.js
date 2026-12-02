@@ -372,6 +372,7 @@
      visitantes). También al volver a la app, al recuperar la conexión y al mostrarse desde la caché de páginas del navegador (pageshow). */
   function anyLive() { var v = A.view || [], i; for (i = 0; i < v.length; i++) if (A.stateOf(v[i]) === "in") return true; return false; }
   function tick() {
+    if (document.hidden) return;   // en segundo plano no se sondea (batería); al volver, wake() refresca y reprograma
     rollDay();
     if (!document.hidden && (S.mode === "events" || S.mode === "live")) { if (S.day === U.ymd(new Date())) load(false); else renderEvents(); }
     schedule();
