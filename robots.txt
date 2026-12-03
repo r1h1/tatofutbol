@@ -1,4 +1,4 @@
-# TatoTV · robots.txt
+# EnderTV · robots.txt
 User-agent: *
 Allow: /
 Disallow: /api/
@@ -9,7 +9,7 @@ Disallow: /sw.js
 
 # Robots de IA, de marketing y scrapers (30 nov 2026, pedido del dueño): solo gastan la cuota gratuita de Vercel. Los buscadores normales
 # (Google, Bing) siguen permitidos. Es una petición: los robots honestos la respetan; al resto lo frena el Firewall de Vercel
-# (Bot Protection + AI Bots) y, en TatoTV, la protección propia de /api.
+# (Bot Protection + AI Bots) y, en EnderTV, la protección propia de /api.
 User-agent: GPTBot
 Disallow: /
 User-agent: ChatGPT-User

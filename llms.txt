@@ -1,4 +1,4 @@
-# TatoTV
+# EnderTV
 
 > Agenda deportiva en vivo, gratuita y de código abierto: fútbol, basketball, hockey (NHL), Fórmula 1, tenis, fútbol americano, béisbol, UFC y boxeo, golf, rugby, motor y otros deportes con horarios en tu zona, marcadores, noticias recientes y un reproductor integrado. No aloja, origina ni retransmite contenido; solo organiza calendarios, datos públicos y enlaces a servicios de terceros. Funciona como PWA. Licencia MIT.
 

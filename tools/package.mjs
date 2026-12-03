@@ -65,5 +65,5 @@ const swp = path.join(SITE, "sw.js"); fs.writeFileSync(swp, fs.readFileSync(swp,
 const zip = path.join(DIST, `tatotv-${build}.zip`);
 let r = spawnSync("zip", ["-r", "-9", "-q", zip, "."], { cwd: SITE });
 if (r.status !== 0) r = spawnSync("python3", ["-m", "zipfile", "-c", zip, "."], { cwd: SITE });
-if (process.argv.includes("--desktop")) { const out = path.join(process.env.HOME || ".", "Desktop", "tatotv-vercel.zip"); fs.copyFileSync(zip, out); console.log("✓ copia en", out); }
+if (process.argv.includes("--desktop")) { const out = path.join(process.env.HOME || ".", "Desktop", "APKs", "endertv-vercel.zip"); fs.mkdirSync(path.dirname(out), { recursive: true }); fs.copyFileSync(zip, out); console.log("✓ copia en", out); }
 console.log("✓ dist/site listo · versión", build, "\n✓ ZIP:", zip, (fs.statSync(zip).size / 1024).toFixed(0) + " KB");

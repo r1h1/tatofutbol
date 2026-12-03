@@ -1,4 +1,4 @@
-/* TatoTV · app.js — pantalla principal: deporte, vista, día, lista incremental, búsqueda, refresco, aviso de versión nueva e instalación (PWA). Script clásico (sin módulos). */
+/* EnderTV · app.js — pantalla principal: deporte, vista, día, lista incremental, búsqueda, refresco, aviso de versión nueva e instalación (PWA). Script clásico (sin módulos). */
 (function (w) {
   "use strict";
   var A = (w.A = {});
@@ -178,7 +178,7 @@
     for (i = 0; i < imgs.length; i++) { im = imgs[i]; if (!im.getAttribute("data-src") && im.complete && im.naturalWidth > 1) done(im); }
   }
   function done(im) { var p = im.closest ? im.closest(".thumb, .logo") : null; if (p) p.className += p.className.indexOf(" ld") < 0 ? " ld" : ""; }
-  function emptyHTML(title, text) { return '<div class="empty"><img class="empty-logo" src="img/logo-96.png" width="72" height="72" alt=""><b>' + title + "</b>" + text + "</div>"; }
+  function emptyHTML(title, text) { return '<div class="empty"><img class="empty-logo" src="img/logo2-96.png" width="72" height="72" alt=""><b>' + title + "</b>" + text + "</div>"; }
 
   /* ── canales 24/7 (servidor: sitios de agenda + listas IPTV comprobadas) ── */
   function renderChannels() {
@@ -288,7 +288,7 @@
     U.$("q").parentNode.style.display = S.mode === "news" ? "none" : "";
     U.$("live-bar").style.display = evt ? "" : "none";
     if (evt) { renderDays(); renderEvents(); } else { hideSplash(); if (S.mode === "channels") renderChannels(); else renderNews(); }
-    document.title = SPORTS[S.sport] + " en vivo · TatoTV";
+    document.title = SPORTS[S.sport] + " en vivo · EnderTV";
   }
 
   /* ── calendario: 7 días (lateral en escritorio, tira horizontal en móvil) ── */
@@ -453,7 +453,7 @@
     function show(on) { for (i = 0; i < btns.length; i++) btns[i].hidden = !on; }
     if (standalone) return;
     w.addEventListener("beforeinstallprompt", function (e) { deferred = e; show(true); });   // sin preventDefault: Chrome muestra además su propio aviso
-    w.addEventListener("appinstalled", function () { show(false); deferred = null; U.toast("TatoTV instalada"); });
+    w.addEventListener("appinstalled", function () { show(false); deferred = null; U.toast("EnderTV instalada"); });
     // iOS Safari no dispara beforeinstallprompt: se explica el gesto manual
     if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent)) show(true);
     document.addEventListener("click", function (e) {

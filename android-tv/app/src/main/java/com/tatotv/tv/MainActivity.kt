@@ -41,7 +41,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 
 /**
- * TatoTV 2.0 para Android TV y teléfonos: TODO corre en el equipo, sin Vercel.
+ * EnderTV 2.0 para Android TV y teléfonos: TODO corre en el equipo, sin Vercel.
  *  · La página viene DENTRO de la app (assets/site) y se abre en https://appassets.androidplatform.net (origen reservado por Android).
  *  · Las peticiones de la página a /api/schedule, /api/resolve, /api/servers, /api/news y /api/channels las responde el MISMO código
  *    de api/…js, que corre en la página (native/ttv-server.js): la app le pasa la petición (window.__ttvServe) y espera la respuesta.
@@ -133,7 +133,7 @@ class MainActivity : Activity() {
                 val path = u.path ?: ""
                 val ref = when {
                     host.startsWith("vivo.") && path.startsWith("/vivo/stream/") -> "https://frted.futbolenvivo.cfd/eventos/" + (u.lastPathSegment ?: "")
-                    host.startsWith("frted.") && path.startsWith("/eventos/") -> ""   // la externa: sin Referer (con el de TatoTV da 400)
+                    host.startsWith("frted.") && path.startsWith("/eventos/") -> ""   // la externa: sin Referer (con el de EnderTV da 400)
                     else -> return null
                 }
                 return try {

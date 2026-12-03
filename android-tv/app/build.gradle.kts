@@ -15,7 +15,7 @@ android {
     defaultConfig {
         minSdk = 23                 // Android 6.0+ (TV Xiaomi, Chromecast, Fire TV y teléfonos)
         targetSdk = 36
-        versionCode = 6
+        versionCode = (System.currentTimeMillis() / 60000).toInt()   // minutos desde 1970: crece en CADA compilación (Google TV no relee ícono ni banner si la versión no cambia)
         versionName = "2.0.0"
         manifestPlaceholders["cleartext"] = "false"
     }

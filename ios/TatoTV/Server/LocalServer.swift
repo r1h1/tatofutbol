@@ -1,4 +1,4 @@
-// TatoTV · servidor local de la app (solo 127.0.0.1: nadie más de la red puede conectarse).
+// EnderTV · servidor local de la app (solo 127.0.0.1: nadie más de la red puede conectarse).
 //  · Archivos de la página incluida en la app (carpeta Web).
 //  · /api/schedule|resolve|servers|news|channels → los responde el código de api/…js que corre en la página (native/ttv-server.js):
 //    se le pasa la petición con window.__ttvServe(id, ruta) y la respuesta llega por el mensaje «ttvdone» (ver WebViewController).

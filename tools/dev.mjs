@@ -22,4 +22,4 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { "content-type": TYPES[path.extname(p)] || "application/octet-stream", "cache-control": "no-cache" });
     fs.createReadStream(p).pipe(res);
   } catch (e) { res.writeHead(500); res.end(String(e && e.stack || e)); }
-}).listen(PORT, () => console.log("TatoTV en http://localhost:" + PORT));
+}).listen(PORT, () => console.log("EnderTV en http://localhost:" + PORT));

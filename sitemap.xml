@@ -6,7 +6,7 @@
     <changefreq>hourly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://tatotv.vercel.app/" />
-    <image:image><image:loc>https://tatotv.vercel.app/img/og.png</image:loc><image:title>TatoTV</image:title></image:image>
+    <image:image><image:loc>https://tatotv.vercel.app/img/og2.png</image:loc><image:title>EnderTV</image:title></image:image>
   </url>
   <url>
     <loc>https://tatotv.vercel.app/?sport=basketball</loc>

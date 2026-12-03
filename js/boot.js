@@ -1,4 +1,4 @@
-/* TatoTV · boot.js — se ejecuta en la cabecera, ANTES de pintar (archivo propio y síncrono: la CSP no permite scripts en línea).
+/* EnderTV · boot.js — se ejecuta en la cabecera, ANTES de pintar (archivo propio y síncrono: la CSP no permite scripts en línea).
    · Modo TV: se marca <html class="tv"> en Smart TV y Fire TV (por User-Agent; ?tv=1 / ?tv=0 fuerzan el modo para probar). El CSS escala la interfaz y refuerza el foco.
    · Chromium viejo (televisores 2020, Fire TV): se detectan las funciones CSS que faltan y se avisa con clases; el CSS empaquetado ya trae los respaldos (tools/css-legacy.cjs).
      html.no-flex-gap  → el navegador no soporta «gap» en flex (Chromium < 84)
@@ -47,6 +47,6 @@
   // WebP (fondos −45 %): solo si el navegador sabe hacerlo (TV y Chromium sí; Safari viejo sigue con JPG/PNG)
   var webp = false; try { webp = document.createElement("canvas").toDataURL("image/webp").indexOf("data:image/webp") === 0; } catch (e6) { /* nada */ }
   if (webp) cls.push("webp");
-  try { var pl = document.createElement("link"); pl.rel = "preload"; pl.as = "image"; pl.href = webp ? "img/logo-192.webp" : "img/logo-192.png"; document.head.appendChild(pl); } catch (e7) { /* nada */ }
+  try { var pl = document.createElement("link"); pl.rel = "preload"; pl.as = "image"; pl.href = webp ? "img/logo2-192.webp" : "img/logo2-192.png"; document.head.appendChild(pl); } catch (e7) { /* nada */ }
   if (cls.length) root.className += (root.className ? " " : "") + cls.join(" ");
 })();

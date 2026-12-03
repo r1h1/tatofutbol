@@ -1,4 +1,4 @@
-# TatoTV para iPhone y iPad (xcodegen generate → TatoTV.xcodeproj)
+# EnderTV para iPhone y iPad (xcodegen generate → TatoTV.xcodeproj)
 name: TatoTV
 options:
   bundleIdPrefix: com.tato
@@ -18,7 +18,8 @@ targets:
     info:
       path: TatoTV/Info.plist
       properties:
-        CFBundleDisplayName: TatoTV
+        CFBundleDisplayName: EnderTV
+        CFBundleName: EnderTV
         CFBundleShortVersionString: "2.0.0"
         CFBundleVersion: "6"
         LSRequiresIPhoneOS: true

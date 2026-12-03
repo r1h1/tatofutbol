@@ -1,4 +1,4 @@
-/* TatoTV · perf.js — rendimiento: modo ligero (TV, conexión lenta, ahorro de datos o equipo modesto) y precarga en reposo.
+/* EnderTV · perf.js — rendimiento: modo ligero (TV, conexión lenta, ahorro de datos o equipo modesto) y precarga en reposo.
    Modo ligero: sin desenfoques ni animaciones, miniaturas más livianas, listas más cortas y refresco menos frecuente. Ajuste manual: auto → sí → no. */
 (function (w) {
   "use strict";

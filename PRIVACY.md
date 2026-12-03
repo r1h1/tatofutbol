@@ -1,4 +1,4 @@
-# TatoTV — Política técnica de privacidad
+# EnderTV — Política técnica de privacidad
 
 Última revisión: 13 de noviembre de 2026 · Versión del aviso legal: 2026-11
 
@@ -11,7 +11,7 @@ No hay cuentas ni base de datos de usuarios. Se borra todo desde los datos del s
 ## Qué procesan los servidores
 Las funciones Edge de Vercel atienden `/api/schedule`, `/api/news`, `/api/resolve` y `/api/hls` (agenda, noticias, resolución del enlace de video y proxy HLS). No guardan registros propios ni el video; el CDN conserva respuestas por segundos o minutos. Vercel y los sitios consultados pueden ver datos técnicos de la conexión (por ejemplo, la IP del servidor), según sus propias políticas.
 
-## Lo que TatoTV no hace
+## Lo que EnderTV no hace
 Sin analítica, publicidad, telemetría, huellas digitales ni rastreadores propios; no vende datos. Los reproductores y sitios de terceros sí pueden usar cookies, anuncios y rastreadores: los iframes se cargan con `sandbox` (sin ventanas emergentes) y se recomienda un navegador con protección de rastreo, como Brave.
 
 ## Seguridad

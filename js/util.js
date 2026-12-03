@@ -1,4 +1,4 @@
-/* TatoTV · util.js — utilidades sin interfaz: DOM, almacenamiento seguro, fechas y avisos. Scripts clásicos (compatibles con navegadores de TV). */
+/* EnderTV · util.js — utilidades sin interfaz: DOM, almacenamiento seguro, fechas y avisos. Scripts clásicos (compatibles con navegadores de TV). */
 (function (w) {
   "use strict";
   var U = (w.U = {});

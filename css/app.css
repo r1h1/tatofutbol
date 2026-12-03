@@ -1,4 +1,4 @@
-/* TatoTV · app.css — un solo archivo, unidades rem (la interfaz escala con el tamaño de pantalla), sin emojis y SIN animaciones ni transiciones (máxima fluidez en equipos modestos y televisores).
+/* EnderTV · app.css — un solo archivo, unidades rem (la interfaz escala con el tamaño de pantalla), sin emojis y SIN animaciones ni transiciones (máxima fluidez en equipos modestos y televisores).
    Capas: base · fondo · estructura · barra lateral · lista · calendario · reproductor · legal · splash/skeleton · adaptación (móvil, tableta, escritorio, 2K/4K, TV) · modo ligero.
    Compatibilidad: Chromium ≥ 68 (televisores 2020 y Fire TV). Al empaquetar, tools/css-legacy.cjs añade respaldos para min()/max()/clamp(), env(), inset, :focus-visible y gap en flex. */
 :root{

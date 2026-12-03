@@ -1,4 +1,4 @@
-/* TatoTV · tools/build-native.mjs
+/* EnderTV · tools/build-native.mjs
    Prepara las apps nativas (Android TV, Android teléfono, iPhone/iPad) para funcionar SIN Vercel:
      1) native/server-entry.js + api/*.js + lib/*.js → native/dist/ttv-server.js (esbuild; cada `fetch` pasa por la app nativa)
      2) copia la página ya empaquetada (dist/site, de tools/package.mjs) a android-tv/app/src/main/assets/site y a ios/TatoTV/Web,
@@ -27,7 +27,7 @@ console.log("✓ servidor nativo:", path.relative(ROOT, OUT), kb(OUT));
 if (!fs.existsSync(path.join(SITE, "index.html"))) { console.error("✗ Falta dist/site: corre antes «node tools/package.mjs»"); process.exit(1); }
 // Lo que solo sirve en la web (Vercel, buscadores, redes sociales, tienda de la PWA) no va dentro de las apps: APK/app más livianas.
 const SKIP = new Set(["api", "lib", "vercel.json", "package.json", "robots.txt", "sitemap.xml", "llm.txt", "llms.txt", "screenshots", "legal.html", "404.html", "500.html"]);
-const SKIP_IMG = new Set(["og.png", "logo-512.png"]);
+const SKIP_IMG = new Set(["og2.png", "logo2-512.png"]);
 function copyDir(src, dst) {
   fs.rmSync(dst, { recursive: true, force: true });
   fs.mkdirSync(dst, { recursive: true });

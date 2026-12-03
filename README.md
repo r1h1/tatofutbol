@@ -1,6 +1,6 @@
 <div align="center">
 
-# TatoTV
+# EnderTV
 
 **Agenda deportiva en vivo — 100 % JavaScript, sin Python, sin Playwright, sin servidor propio.**
 
@@ -49,13 +49,13 @@ Cada evento de cualquier fuente se clasifica por su título (`lib/sports.js`; lo
 
 ## Familia pirlotv / pelotalibre (ingeniería inversa de sus agendas)
 
-Todos son cascarones sobre el mismo backend: `pirlotv.la` (HTML servido, `<li>Liga: A vs B<span class=t>`), **`pirllotv.hair` = `pirlo.rest`** (WordPress, plugin `futbol-agenda`: `/wp-content/uploads/futbol-agenda/agenda.json`, canales ya con su `stream_url` de tvf90), **`pelotalibre.mx`** (lee `agenda18.com/agenda.json`, Strapi, igual que `futbollibretvplay.org` → `api.wqxag.com`), **`pirlotvonoine.site` / `pelotalibrehd.me`** (Astro, `/api/agenda`, mismos ids que agenda18) y `pelotalibres.st` (HTML, hora de España, hub `streamx99.com`). Los reproductores son hubs: **`tvf90.com`** (resoluble, ≈ 95 %), `la18hd.su` (403 a clientes externos), `golperutv.xyz` → `quotarevival.net` (protegido por dominio) y `streamx99.com` (URL escondida en un script ofuscado: no se resuelve sin ejecutar su código). TatoTV lee las cuatro agendas resolubles y descarta los hubs no usables.
+Todos son cascarones sobre el mismo backend: `pirlotv.la` (HTML servido, `<li>Liga: A vs B<span class=t>`), **`pirllotv.hair` = `pirlo.rest`** (WordPress, plugin `futbol-agenda`: `/wp-content/uploads/futbol-agenda/agenda.json`, canales ya con su `stream_url` de tvf90), **`pelotalibre.mx`** (lee `agenda18.com/agenda.json`, Strapi, igual que `futbollibretvplay.org` → `api.wqxag.com`), **`pirlotvonoine.site` / `pelotalibrehd.me`** (Astro, `/api/agenda`, mismos ids que agenda18) y `pelotalibres.st` (HTML, hora de España, hub `streamx99.com`). Los reproductores son hubs: **`tvf90.com`** (resoluble, ≈ 95 %), `la18hd.su` (403 a clientes externos), `golperutv.xyz` → `quotarevival.net` (protegido por dominio) y `streamx99.com` (URL escondida en un script ofuscado: no se resuelve sin ejecutar su código). EnderTV lee las cuatro agendas resolubles y descarta los hubs no usables.
 
 **Canales sin emisión:** un hub puede devolver una lista con token que en realidad responde «not found» (canales reutilizados como `disney24`, `tudn_mx`). Antes se mostraba el reproductor del hub con su aviso («ingresa a pelotalibre.uno»). Ahora `/api/resolve` lo marca `dead`, el reproductor lo tacha y pasa al siguiente, y el calendario los poda antes de llegar a la lista (comprobación cacheada 3 min).
 
 ## StreamEast sin iframes ni redirecciones (ingeniería inversa)
 
-La página de cada partido de StreamEast trae botones `Server1`, `Server2`… (`id="stream-btn-<id>"`) y un iframe `gooz.aapmains.net/new-stream-embed/<id>`. Ese embed **solo se deja incrustar en una lista de dominios** (`frame-ancestors`), por eso antes salía «no permite verse». Ahora: `/api/servers` lee los botones de la página y devuelve un servidor por id → `/api/resolve` lee del embed la lista HLS (`const SOURCE = "…/playlist/<id>/load-playlist"` o `Clappr source: atob(…)`), que **solo responde con el Referer/Origin del embed** → `/api/hls` la reproduce con ese Referer y la entrega a nuestro `<video>`. Los segmentos no traen CORS, por eso también van por el proxy. Resultado: se ve dentro de TatoTV, sin anuncios del sitio, sin abrir pestañas.
+La página de cada partido de StreamEast trae botones `Server1`, `Server2`… (`id="stream-btn-<id>"`) y un iframe `gooz.aapmains.net/new-stream-embed/<id>`. Ese embed **solo se deja incrustar en una lista de dominios** (`frame-ancestors`), por eso antes salía «no permite verse». Ahora: `/api/servers` lee los botones de la página y devuelve un servidor por id → `/api/resolve` lee del embed la lista HLS (`const SOURCE = "…/playlist/<id>/load-playlist"` o `Clappr source: atob(…)`), que **solo responde con el Referer/Origin del embed** → `/api/hls` la reproduce con ese Referer y la entrega a nuestro `<video>`. Los segmentos no traen CORS, por eso también van por el proxy. Resultado: se ve dentro de EnderTV, sin anuncios del sitio, sin abrir pestañas.
 
 **Ancho de banda:** el vídeo de StreamEast (≈ 4 Mbps, unos 1,8 GB por hora y espectador) pasa por Vercel; con el plan gratuito (100 GB/mes) son ≈ 55 horas de visionado entre todos. Los servidores que no exigen Referer (tvf90 y similares) van directos del origen al navegador y no consumen ancho de banda de Vercel. Los reproductores protegidos por dominio / Turnstile (`pandebut.net`, `dynbush.net`, `trendplace.top`: «Not allowed / domain protected») se detectan y se descartan; «Capo Deportes» se quitó.
 
@@ -69,14 +69,14 @@ Cada servidor lleva una prioridad (menor = antes): 1–3 enlaces que van **direc
 
 ## Más señales y «siempre en vivo»
 
-- **tvf90.com es un hub de canales:** el mismo canal responde en `1`, `2`, `3`, `hd` y `canal.php?stream=<id>`; la agenda solo lista algunas rutas y TatoTV ofrece las demás (la comprobación de `/api/resolve` descarta las que no sirvan). De 82 a unos 180 servidores únicos en una pasada de fútbol, con ~95 % resueltos a vídeo vivo.
+- **tvf90.com es un hub de canales:** el mismo canal responde en `1`, `2`, `3`, `hd` y `canal.php?stream=<id>`; la agenda solo lista algunas rutas y EnderTV ofrece las demás (la comprobación de `/api/resolve` descarta las que no sirvan). De 82 a unos 180 servidores únicos en una pasada de fútbol, con ~95 % resueltos a vídeo vivo.
 - **Canales 24/7** (`/api/channels`): (1) *hub*: se leen las páginas `/en-vivo/<canal>` de los sitios de agenda y se obtiene el reproductor de cada canal; (2) *listas IPTV* públicas (iptv-org por categoría, idioma y país, y Free-TV): se filtran los deportivos, se agrupan por nombre (varias URLs = respaldos) y **se comprueba cada uno** (lista maestra → variante → primer fragmento) antes de ofrecerlo. Respuesta cacheada 30 min en el CDN y en el Service Worker.
 - En el reproductor, cada partido muestra además **«Canales 24/7»** del deporte: aunque el partido no tenga servidores siempre hay algo que probar.
 - `node tools/validate.mjs <deporte>` verifica partidos, servidores, vídeo vivo y canales.
 
 ## Fuentes (ingeniería inversa, verificada)
 
-| Sitio | Cómo se conecta realmente | Qué usa TatoTV |
+| Sitio | Cómo se conecta realmente | Qué usa EnderTV |
 |---|---|---|
 | futbollibretvplay.org (+ espejos rojadirectatvplay.org/.com, futbollibretvplus.org/.com) | Cascarón HTML; su `js/index.js` llama a la API Strapi **`api.wqxag.com/diaries.json`** (CORS abierto, hora `America/Lima`). Los embeds son `/embed/eventos.html?r=<base64>` → `tvf90.com/N.php?stream=…` → iframe `5.php` con el `.m3u8` en claro | Agenda + servidores. **24/24 servidores resueltos a vídeo directo** |
 | rojadirectatvlive.me | `app.js` consume **`adstrim.quest/api/matches`** (respaldo `adstrim.site`): el `id` es el id de evento de ESPN, hora UTC, hasta N iframes | Servidores enlazados por id de ESPN |
@@ -88,7 +88,7 @@ Cada servidor lleva una prioridad (menor = antes): 1–3 enlaces que van **direc
 
 ## Marca, carga y caché de interfaz
 
-- `icons/`, `favicon.ico`, `img/logo-*.png` y `img/og.png` se generan desde `tatotv.png`; el logo se muestra en el **splash**, la cabecera, los estados vacíos y el reproductor.
+- `icons/`, `favicon.ico`, `img/logo2-*.png` y `img/og2.png` se generan desde `tatotv.png`; el logo se muestra en el **splash**, la cabecera, los estados vacíos y el reproductor.
 - Splash de carga (se retira cuando hay datos; mínimo 0,7 s) y **skeletons** con la forma real de partidos, canales, noticias y reproductor; las miniaturas hacen *shimmer* hasta cargar.
 - El vídeo se prueba **directo** desde el navegador (sin gastar tu ancho de banda de Vercel) y solo cae al proxy si el origen lo exige. No hay rastreadores ni analítica propios; los iframes ajenos van con `sandbox` (sin ventanas emergentes) y un botón «sin bloqueo» si el reproductor lo necesita.
 
@@ -158,6 +158,6 @@ Escribe una función en `lib/sources.js` que devuelva `{title, league, home, awa
 
 ## Aviso legal
 
-TatoTV es un agregador de enlaces públicos; no aloja ni transmite contenido. La reproducción se realiza con fuentes de terceros y el uso es responsabilidad del usuario. Marcadores y escudos: ESPN. Canales: iptv-org.
+EnderTV es un agregador de enlaces públicos; no aloja ni transmite contenido. La reproducción se realiza con fuentes de terceros y el uso es responsabilidad del usuario. Marcadores y escudos: ESPN. Canales: iptv-org.
 
 Licencia MIT.

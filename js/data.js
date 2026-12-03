@@ -1,4 +1,4 @@
-/* TatoTV · data.js — acceso a datos con caché en tres capas:
+/* EnderTV · data.js — acceso a datos con caché en tres capas:
    1) memoria + deduplicación de peticiones iguales, 2) localStorage con «stale-while-revalidate» (pinta al instante lo guardado y actualiza detrás),
    3) Service Worker y CDN de Vercel (las funciones /api responden con s-maxage, así que el servidor casi nunca se ejecuta). */
 (function (w) {

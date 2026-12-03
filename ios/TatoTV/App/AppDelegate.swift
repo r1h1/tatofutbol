@@ -1,4 +1,4 @@
-// TatoTV para iPhone y iPad: la página viene dentro de la app y su «servidor» (api/…js) corre en el equipo. Sin Vercel.
+// EnderTV para iPhone y iPad: la página viene dentro de la app y su «servidor» (api/…js) corre en el equipo. Sin Vercel.
 import UIKit
 import AVFoundation
 

@@ -1,4 +1,4 @@
-// TatoTV · pantalla de la app: WKWebView con la página incluida (http://127.0.0.1:<puerto>/) y el puente del «servidor»:
+// EnderTV · pantalla de la app: WKWebView con la página incluida (http://127.0.0.1:<puerto>/) y el puente del «servidor»:
 //  · «ttvnet»: native/ttv-server.js pide una descarga → URLSession (sin CORS, con Referer/User-Agent) → window.__ttvNetDone(…)
 //  · «ttvdone»: la página terminó una petición /api/… que le pasó LocalServer (window.__ttvServe)
 //  · «ttvapp»: hay video sonando → pantalla encendida
@@ -89,7 +89,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     }
 
     func userContentController(_ uc: WKUserContentController, didReceive m: WKScriptMessage) {
-        guard m.frameInfo.isMainFrame else { return }                         // solo la página de TatoTV (nunca iframes de terceros)
+        guard m.frameInfo.isMainFrame else { return }                         // solo la página de EnderTV (nunca iframes de terceros)
         switch m.name {
         case "ttvdone":
             guard let d = m.body as? [String: Any], let id = d["id"] as? String, let r = waiting.removeValue(forKey: id) else { return }

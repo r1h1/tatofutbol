@@ -1,4 +1,4 @@
-/* TatoTV · player.js — reproductor modal.
+/* EnderTV · player.js — reproductor modal.
    Estrategia por servidor:  página con reproductor → /api/resolve intenta sacar el .m3u8 → hls.js (por el proxy /api/hls, con el Referer que exige el origen)
    → si falla, la propia página se incrusta en un iframe.  Canales M3U: directo (si el origen permite CORS) y, si no, por el proxy.
    hls.js solo se descarga la primera vez que se reproduce algo. */
@@ -10,7 +10,7 @@
   function $(id) { return U.$(id); }
   function msg(text, err) {
     el.msg.className = "p-msg" + (err ? " err" : "");
-    el.msg.innerHTML = '<img class="pulse" src="img/logo-96.png" width="64" height="64" alt="">' + (text ? "<span>" + U.esc(text) + "</span>" : "");
+    el.msg.innerHTML = '<img class="pulse" src="img/logo2-96.png" width="64" height="64" alt="">' + (text ? "<span>" + U.esc(text) + "</span>" : "");
     el.msg.hidden = false;
   }
   function stop() {
@@ -197,7 +197,7 @@
         if (my !== token) return;
         if (!force) return startEmbed(s, idx, m, true, auto);
         fail(idx, m, "No se pudo reproducir esta señal.");
-      }, function () { setState(idx, "ok", "Directo"); bump(s.url, 1); remember(m, s); now(s, r.direct ? "directo" : "vía TatoTV"); watch(true); sideTools(); });
+      }, function () { setState(idx, "ok", "Directo"); bump(s.url, 1); remember(m, s); now(s, r.direct ? "directo" : "vía EnderTV"); watch(true); sideTools(); });
     });
   }
 
@@ -304,7 +304,7 @@
     var ms = w.navigator.mediaSession;
     if (!ms || !w.MediaMetadata) return;
     try {
-      ms.metadata = new w.MediaMetadata({ title: title, artist: sub || "En vivo", album: "TatoTV", artwork: [
+      ms.metadata = new w.MediaMetadata({ title: title, artist: sub || "En vivo", album: "EnderTV", artwork: [
         { src: "icons/icon-96.png", sizes: "96x96", type: "image/png" }, { src: "icons/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" }] });
     } catch (e) { /* nada */ }
   }

@@ -1,4 +1,4 @@
-/* TatoTV · native/server-entry.js
+/* EnderTV · native/server-entry.js
    «Servidor» de las apps nativas (Android, Android TV, iPhone/iPad): corre DENTRO de la app, sin Vercel.
    Son las MISMAS funciones de api/*.js; la app nativa:
      · recibe las peticiones de la página a /api/schedule, /api/resolve, /api/servers, /api/news y /api/channels y llama a

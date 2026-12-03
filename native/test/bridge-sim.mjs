@@ -1,4 +1,4 @@
-// TatoTV · prueba del servidor nativo SIN teléfono: Playwright hace de «app nativa».
+// EnderTV · prueba del servidor nativo SIN teléfono: Playwright hace de «app nativa».
 //  · sirve android-tv/app/src/main/assets/site como lo haría la app;
 //  · /api/* → llama a window.__ttvServe en la página (como la app) y devuelve lo que responde;
 //  · TatoNet.fetch → Node descarga la URL (como lo haría el teléfono/la TV, sin CORS);

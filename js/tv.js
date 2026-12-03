@@ -1,4 +1,4 @@
-/* TatoTV · tv.js — navegación con mando (flechas, OK, Atrás) para Smart TV y Fire TV. Solo actúa en modo TV (html.tv).
+/* EnderTV · tv.js — navegación con mando (flechas, OK, Atrás) para Smart TV y Fire TV. Solo actúa en modo TV (html.tv).
    Navegación espacial: desde el elemento enfocado se salta al más cercano en la dirección pulsada. Atrás cierra el reproductor / las ventanas. */
 (function (w) {
   "use strict";

@@ -1,5 +1,5 @@
 /**
- * TatoTV · tools/css-legacy.cjs
+ * EnderTV · tools/css-legacy.cjs
  * Endurece el CSS para navegadores Chromium viejos (televisores y Fire TV con Chromium 68–85: webOS 5, Tizen 5.5, Fire OS antiguos…) SIN tocar el código fuente:
  * se aplica al empaquetar (tools/package.js). Cada respaldo se inserta en el MISMO sitio de la cascada que la declaración moderna, así que el orden y la
  * especificidad no cambian; un navegador moderno ignora el respaldo porque la declaración moderna que va después lo pisa.

@@ -3,7 +3,7 @@
   "version": "3.0.0",
   "private": true,
   "type": "module",
-  "description": "TatoTV: agenda deportiva en vivo. Frontend estático + funciones Edge sin dependencias.",
+  "description": "EnderTV: agenda deportiva en vivo. Frontend estático + funciones Edge sin dependencias.",
   "scripts": {
     "dev": "node tools/dev.mjs",
     "art": "node tools/gen-art.mjs",
