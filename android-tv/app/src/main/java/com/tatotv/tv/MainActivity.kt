@@ -527,7 +527,8 @@ class MainActivity : Activity() {
      */
     private var stopped = false
     private var clearOnLoad = false
-    override fun onResume() { super.onResume(); web.onResume(); web.resumeTimers() }
+    private fun unmuteTv() { try { val ui = getSystemService(android.app.UiModeManager::class.java); if (ui?.currentModeType != android.content.res.Configuration.UI_MODE_TYPE_TELEVISION) return; val am = getSystemService(android.media.AudioManager::class.java) ?: return; val s = android.media.AudioManager.STREAM_MUSIC; if (am.isStreamMute(s)) am.adjustStreamVolume(s, android.media.AudioManager.ADJUST_UNMUTE, 0); if (am.getStreamVolume(s) == 0) am.setStreamVolume(s, maxOf(1, am.getStreamMaxVolume(s) / 5), 0) } catch (_: Exception) {} }
+    override fun onResume() { super.onResume(); unmuteTv(); web.onResume(); web.resumeTimers() }
     override fun onPause() { web.onPause(); super.onPause() }
     override fun onStart() {
         super.onStart()

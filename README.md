@@ -1,18 +1,30 @@
-<div align="center">
+# EnderTV — Deportes en vivo
 
-# EnderTV
+![Versión](https://img.shields.io/badge/Versión-3.0.0-blue)
+![Licencia](https://img.shields.io/badge/Licencia-MIT-blue)
+![Stack](https://img.shields.io/badge/Stack-HTML%20%7C%20CSS%20%7C%20JS-orange)
+![Edge](https://img.shields.io/badge/Vercel-Edge%20Functions-black)
+![PWA](https://img.shields.io/badge/PWA-Instalable-purple)
+![Google TV](https://img.shields.io/badge/Google%20TV-App%20nativa-green)
 
-**Agenda deportiva en vivo — 100 % JavaScript, sin Python, sin Playwright, sin servidor propio.**
+**EnderTV** es una **agenda deportiva en vivo** gratuita y de código abierto: reúne en una sola guía los partidos y eventos del día de 12 deportes, con horario en tu zona, marcador al día y varias señales por partido que se prueban solas hasta encontrar una que funcione. Es 100 % JavaScript: una web estática más cuatro funciones Edge pequeñas, **sin Python, sin navegador automatizado y sin servidor propio**. Funciona en móvil, tableta, escritorio y Smart TV, se instala como PWA y tiene app nativa para Google TV.
 
-Fútbol · Basketball · Hockey NHL · Fórmula 1 · Tenis · NFL · MLB · UFC y boxeo · Golf · Rugby · Motor · Otros · marcadores · horarios en tu zona · reproductor HLS integrado · canales M3U
+⚽ Fútbol · 🏀 Basketball · 🏒 Hockey NHL · 🏎️ Fórmula 1 · 🎾 Tenis · 🏈 NFL · ⚾ MLB · 🥊 UFC y boxeo · ⛳ Golf · 🏉 Rugby · 🏍️ Motor · Otros
 
-</div>
+## Características
 
----
+- **Guía tipo TV:** lista por deporte con los partidos en vivo, próximos y finalizados; calendario de 7 días, búsqueda y botón al próximo día con eventos si el elegido está vacío.
+- **Datos en vivo:** hora, marcador, estado y escudos de ESPN; se refresca cada 20 s cuando hay algo en vivo o un reproductor abierto.
+- **Varias señales por partido:** se verifican en paralelo, se reproduce la primera buena (vídeo directo antes que un iframe) y, si una se congela o cae, salta sola a la siguiente.
+- **Reproductor integrado:** HLS con hls.js (se descarga solo al reproducir), sin ventanas emergentes ni pestañas nuevas.
+- **Canales 24/7:** unos 400 canales deportivos comprobados (iptv-org y Free-TV), para que siempre haya algo que ver aunque el partido no tenga señales.
+- **Rápida y ligera:** caché en CDN, Service Worker y `localStorage`; pinta al instante lo último guardado y abre sin conexión.
+- **Hecha para la TV:** modo TV automático con navegación por control remoto, interfaz grande y márgenes de seguridad; compatible desde Chromium 68 (LG webOS 5, Tizen 5.5, Fire TV 2020).
+- **Legal y privacidad:** aviso obligatorio antes de reproducir, centro Legal, sin rastreadores ni analítica.
 
-## Qué es
+## Cómo funciona
 
-Una web estática (HTML + CSS + JS clásico, sin compilar) más **cuatro funciones Edge de Vercel** de ~100 líneas, sin dependencias ni navegador. Se despliega como TatoCine: subes la carpeta y funciona.
+Una web estática (HTML + CSS + JS clásico, sin compilar) más **cuatro funciones Edge de Vercel** de ~100 líneas, sin dependencias ni navegador. Para publicarla basta con subir la carpeta del sitio: no hay base de datos ni servidor que mantener.
 
 | Pieza | Dónde corre | Qué hace |
 |---|---|---|
@@ -92,7 +104,7 @@ Cada servidor lleva una prioridad (menor = antes): 1–3 enlaces que van **direc
 - Splash de carga (se retira cuando hay datos; mínimo 0,7 s) y **skeletons** con la forma real de partidos, canales, noticias y reproductor; las miniaturas hacen *shimmer* hasta cargar.
 - El vídeo se prueba **directo** desde el navegador (sin gastar tu ancho de banda de Vercel) y solo cae al proxy si el origen lo exige. No hay rastreadores ni analítica propios; los iframes ajenos van con `sandbox` (sin ventanas emergentes) y un botón «sin bloqueo» si el reproductor lo necesita.
 
-## SEO, descubrimiento y legal (al estilo TatoCine / TatoSound)
+## SEO, descubrimiento y legal
 
 - **Archivos:** `robots.txt` (con rastreadores de IA permitidos), `sitemap.xml`, `llms.txt` y `llm.txt`, `manifest.webmanifest` (id, accesos directos, capturas, `launch_handler`), `404.html`, `500.html`, `offline.html` y datos estructurados JSON-LD (WebSite + WebApplication).
 - **Dominio:** los archivos usan `https://tatotv.vercel.app`; al empaquetar, `SITE_URL=https://tu-dominio.com npm run package` lo reemplaza en todos (y estampa `lastmod`).
@@ -102,13 +114,24 @@ Cada servidor lleva una prioridad (menor = antes): 1–3 enlaces que van **direc
 ## Despliegue en Vercel
 
 ```bash
-npm run package          # genera dist/site y dist/tatotv-<versión>.zip
+npm run package          # genera dist/site y dist/tatotv-<hash>.zip
 cd dist/site && npx vercel --prod
 ```
 
 También puedes conectar el repositorio de Git a Vercel (no necesita *build command* ni *output directory*: la raíz es el sitio). El `.zip` contiene exactamente lo que se publica (descomprímelo y despliega esa carpeta).
 
 > Vercel no tiene «subir ZIP» en el panel: se despliega desde Git, con la CLI (`vercel`) o arrastrando la carpeta descomprimida con la CLI/Vercel for Git.
+
+## App de Google TV
+
+`android-tv/` es la app nativa (WebView) para Google TV / Android TV, con su variante para móvil:
+
+```bash
+node tools/build-native.mjs
+cd android-tv && gradle :app:assembleTvRelease :app:assembleMobileRelease
+```
+
+Abre la interfaz en modo TV con navegación por control remoto y, al abrirse o volver a primer plano en un televisor, quita el silencio del sistema para que los partidos suenen siempre.
 
 ## Por qué no se satura
 
@@ -134,7 +157,7 @@ Sin animaciones ni transiciones (nada depende de la frecuencia de la pantalla), 
 ## Retrocompatibilidad (suelo: Chromium 68 — LG webOS 5, Tizen 5.5 y Fire TV 2020)
 
 - **Sin transpilar:** scripts clásicos, `fetch` + Promesas, sin `?.`/`??`/`replaceAll`/`flat`; `node tools/compat.test.mjs` lo comprueba (y que no haya emojis).
-- **CSS con respaldos automáticos:** al empaquetar, `tools/css-legacy.cjs` (el mismo de TatoCine) añade el valor equivalente antes de `min()`/`max()`/`clamp()`, `env()` e `inset`, y reglas gemelas para `:focus-visible` y `gap` en flex. `js/boot.js` detecta lo que falta y marca `html.no-flex-gap` / `html.no-focus-visible`; los navegadores modernos no pagan nada.
+- **CSS con respaldos automáticos:** al empaquetar, `tools/css-legacy.cjs` añade el valor equivalente antes de `min()`/`max()`/`clamp()`, `env()` e `inset`, y reglas gemelas para `:focus-visible` y `gap` en flex. `js/boot.js` detecta lo que falta y marca `html.no-flex-gap` / `html.no-focus-visible`; los navegadores modernos no pagan nada.
 - **Modo TV** (`html.tv`, automático en Smart TV y Fire TV o con `?tv=1`): interfaz más grande, márgenes de seguridad (overscan), foco grueso y **navegación con mando** (flechas, OK y Atrás: Tizen 10009, webOS 461, Android 4) en `js/tv.js`. Límite honesto: sin el televisor real solo se puede afirmar que el código no usa nada posterior sin detección.
 - **Pantallas:** interfaz en `rem` (escala en 1280, 1600, 1920, 2560 y 3440 px), barra inferior fija con las vistas en móvil y tableta, dos columnas compactas en tableta ancha, columna ancha en escritorio/TV, zonas seguras de iPhone y modo horizontal. Sin emojis: iconos SVG en un sprite.
 
